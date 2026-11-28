@@ -77,9 +77,6 @@ def create_app(config=None):
     def error(e):return render_template('error.html',error=e),e.code
     @app.route('/health')
     def health():db().execute('SELECT 1');return jsonify(status='healthy')
-    @app.get('/lab/session-key')
-    def expose_session_key():
-        return jsonify(signing_key=app.config['SECRET_KEY'])
     @app.route('/register',methods=['GET','POST'])
     def register():
         if request.method=='POST':
@@ -225,6 +222,12 @@ def create_app(config=None):
     def cv_download(cv_id):
         cv=db().execute('SELECT * FROM cvs WHERE id=?',(cv_id,)).fetchone()
         if not cv:abort(404)
+        # F3 (IDOR) : le simple fait d'être connecté ne suffit pas. Il faut être
+        # le propriétaire du CV, ou le recruteur propriétaire d'une offre à laquelle ce CV a été soumis.
+        allowed=cv['owner']==g.user['id']
+        if not allowed and g.user['role']=='recruiter':
+            allowed=db().execute('SELECT 1 FROM applications a JOIN jobs j ON j.id=a.job WHERE a.cv=? AND j.owner=?',(cv_id,g.user['id'])).fetchone() is not None
+        if not allowed:event('access_denied','cv_download');abort(403)
         event('cv_downloaded',cv_id);return send_file(Path(app.config['UPLOAD_FOLDER']).resolve()/cv['path'],as_attachment=True,download_name='CV.pdf',mimetype='application/pdf')
     @app.post('/jobs/<int:job_id>/apply')
     @require('candidate')
