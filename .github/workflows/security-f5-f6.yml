@@ -2,7 +2,7 @@ name: F5-F6 Security Pipeline
 
 on:
   push:
-    branches: [roua, f5-f6]
+    branches: [roua, ahmed]
   pull_request:
     branches: [main]
 
