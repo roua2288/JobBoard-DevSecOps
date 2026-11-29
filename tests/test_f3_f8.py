@@ -12,7 +12,7 @@ from pypdf import PdfWriter
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app import create_app
 
-PASSWORD = "MotDePasseFictif-12345"
+PASSWORD = secrets.token_urlsafe(24)
 
 
 @pytest.fixture

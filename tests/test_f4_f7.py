@@ -1,4 +1,4 @@
-﻿import io
+import io
 import re
 import secrets
 import sqlite3
@@ -6,7 +6,7 @@ import pytest
 from pypdf import PdfWriter
 from app import create_app
 
-PASSWORD = "MotDePasseFictif-12345"
+PASSWORD = secrets.token_urlsafe(24)
 
 
 @pytest.fixture
