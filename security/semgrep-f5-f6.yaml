@@ -1,0 +1,12 @@
+rules:
+  - id: jobboard-f5-csrf-route-exemption
+    message: The CSRF check must apply to every state-changing route. Do not exempt a route by comparing request.endpoint.
+    severity: ERROR
+    languages: [python]
+    pattern-either:
+      - pattern: request.endpoint != $ROUTE
+      - pattern: request.endpoint not in $ROUTES
+    metadata:
+      cwe: CWE-352
+      owasp: A01:2025
+      category: security
