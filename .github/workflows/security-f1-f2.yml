@@ -1,10 +1,10 @@
-name: F1-F2 Security Pipeline
+name: F1-F2-F3-F8 Security Pipeline
 
 on:
   push:
     branches: [roua]
   pull_request:
-    branches: [main]
+    branches: [main, roua]
 
 permissions:
   contents: read
@@ -12,7 +12,7 @@ permissions:
 jobs:
 
   sast:
-    name: SAST - SQL Injection and XSS
+    name: SAST - F1, F2, F3 and F8
     runs-on: ubuntu-latest
 
     steps:
@@ -28,10 +28,10 @@ jobs:
         run: pip install semgrep
 
       - name: Security analysis
-        run: semgrep scan --config security/semgrep-f1-f2.yaml --error app/
+        run: semgrep scan --config security/semgrep-f1-f2.yaml --config security/semgrep-f3-f8.yaml --error app/
 
   security-tests:
-    name: Security Tests - F1 and F2
+    name: Security Tests - F1, F2, F3 and F8
     runs-on: ubuntu-latest
 
     steps:
@@ -46,8 +46,8 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt pytest
 
-      - name: Run F1 and F2 tests
-        run: python -m pytest tests/test_f1_f2.py -v --junitxml=security-results.xml
+      - name: Run F1, F2, F3 and F8 tests
+        run: python -m pytest tests/test_f1_f2.py tests/test_f3_f8.py -v --junitxml=security-results.xml
 
       - name: Upload security report
         if: always()
@@ -103,6 +103,11 @@ jobs:
           set -o pipefail
           python scripts/dast_f1_f2.py | tee dast-authenticated.txt
 
+      - name: Authenticated F3 and F8 HTTP checks
+        run: |
+          set -o pipefail
+          python scripts/dast_f3_f8.py | tee dast-f3-f8.txt
+
       - name: Run OWASP ZAP
         run: |
           mkdir -p zap-reports
@@ -126,3 +131,4 @@ jobs:
             dast-server.log
             headers.txt
             dast-authenticated.txt
+            dast-f3-f8.txt
