@@ -33,7 +33,13 @@ def create_app(config=None):
     Path(app.config['DATABASE']).parent.mkdir(parents=True,exist_ok=True)
     Path(app.config['UPLOAD_FOLDER']).mkdir(parents=True,exist_ok=True)
     app.logger.setLevel(logging.INFO)
-    attempts=defaultdict(list)
+    # F6 : limitation des tentatives de connexion (fenêtre glissante, en mémoire du processus).
+    LOGIN_WINDOW=300;LOGIN_MAX_PER_ACCOUNT=5;LOGIN_MAX_PER_IP=20
+    attempts=defaultdict(list)  # échecs par couple (ip, email)
+    ip_attempts=defaultdict(list)  # échecs par ip, tous comptes confondus
+    def blocked(bucket,key,limit,now):
+        bucket[key]=[t for t in bucket[key] if now-t<LOGIN_WINDOW]
+        return len(bucket[key])>=limit
     def db():
         if 'db' not in g:
             if app.config['DB_ENGINE']=='mysql':g.db=MySQLDatabase(app.config)
@@ -61,7 +67,7 @@ def create_app(config=None):
         g.correlation=uuid.uuid4().hex
         g.user=db().execute('SELECT * FROM users WHERE id=? AND active=1',(session.get('uid'),)).fetchone()
         session.setdefault('csrf',secrets.token_urlsafe(32))
-        if request.method in ('POST','PUT','PATCH','DELETE') and request.endpoint != 'profile':
+        if request.method in ('POST','PUT','PATCH','DELETE'):
             token=request.form.get('csrf') or request.headers.get('X-CSRF-Token','')
             if not secrets.compare_digest(token,session['csrf']):event('csrf_rejected');abort(400,description='Jeton de formulaire invalide. Rechargez la page.')
     @app.after_request
@@ -93,12 +99,19 @@ def create_app(config=None):
     @app.route('/login',methods=['GET','POST'])
     def login():
         if request.method=='POST':
-            # Process-local rate limit; use a shared limiter at the ingress for multiple replicas.
-            ip=request.remote_addr or 'unknown';now=time.monotonic();attempts[ip]=[t for t in attempts[ip] if now-t<300]
-            attempts[ip].append(now)
-            u=db().execute('SELECT * FROM users WHERE email=? AND active=1',(request.form.get('email','').strip().lower(),)).fetchone()
-            if not u or not check_password_hash(u['password'],request.form.get('password','')):event('login_failed');flash('Identifiants incorrects.');return render_template('auth.html',register=False),401
-            session.clear();session['uid']=u['id'];session['csrf']=secrets.token_urlsafe(32);g.user=u;event('login_success');attempts.pop(ip,None);return redirect(url_for('dashboard'))
+            # Limiteur local au processus ; derrière plusieurs réplicas, utiliser un limiteur partagé (ingress, Redis).
+            ip=request.remote_addr or 'unknown';email=request.form.get('email','').strip().lower();now=time.monotonic();key=(ip,email)
+            lock_account=blocked(attempts,key,LOGIN_MAX_PER_ACCOUNT,now);lock_ip=blocked(ip_attempts,ip,LOGIN_MAX_PER_IP,now)
+            if lock_account or lock_ip:
+                oldest=attempts[key][0] if lock_account else ip_attempts[ip][0]
+                event('login_blocked',ip);flash('Trop de tentatives de connexion. Réessayez plus tard.')
+                response=app.response_class(render_template('auth.html',register=False),status=429)
+                response.headers['Retry-After']=str(int(LOGIN_WINDOW-(now-oldest))+1);return response
+            u=db().execute('SELECT * FROM users WHERE email=? AND active=1',(email,)).fetchone()
+            if not u or not check_password_hash(u['password'],request.form.get('password','')):
+                attempts[key].append(now);ip_attempts[ip].append(now)
+                event('login_failed');flash('Identifiants incorrects.');return render_template('auth.html',register=False),401
+            session.clear();session['uid']=u['id'];session['csrf']=secrets.token_urlsafe(32);g.user=u;event('login_success');attempts.pop(key,None);return redirect(url_for('dashboard'))
         return render_template('auth.html',register=False)
     @app.post('/logout')
     def logout():session.clear();return redirect(url_for('index'))
