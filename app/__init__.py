@@ -196,8 +196,15 @@ def create_app(config=None):
             return redirect(url_for('dashboard'))
         return render_template('cv_builder.html',draft=draft,fields=FIELDS)
     def validated_pdf(f):
-        if not f or not f.filename or not f.filename.lower().endswith('.pdf'):abort(400,description='Un CV au format PDF est requis.')
-        return f.read()
+        if not f or not f.filename or not f.filename.lower().endswith('.pdf'):
+            abort(400, description='Un CV au format PDF est requis.')
+
+        data = f.read()
+
+        if not data.startswith(b'%PDF-'):
+            abort(400, description='Le contenu du fichier PDF est invalide.')
+
+        return data
     def store_cv(data):
         path = Path(app.config['UPLOAD_FOLDER'], uuid.uuid4().hex + '.pdf')
         try:
