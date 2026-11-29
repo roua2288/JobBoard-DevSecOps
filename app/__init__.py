@@ -82,7 +82,7 @@ def create_app(config=None):
         if request.method=='POST':
             name=request.form.get('name','').strip();email=request.form.get('email','').strip().lower();password=request.form.get('password','');role=request.form.get('role')
             if password!=request.form.get('confirm'):abort(400,description='Les deux mots de passe ne correspondent pas.')
-            if not name or len(name)>100 or '@' not in email or len(email)>254 or len(password)<12 or len(password)>128 or role not in ('candidate','recruiter','admin'):abort(400,description='Nom et email valides, rôle autorisé et mot de passe de 12 à 128 caractères requis.')
+            if not name or len(name)>100 or '@' not in email or len(email)>254 or len(password)<12 or len(password)>128 or role not in ('candidate','recruiter'):abort(400,description='Nom et email valides, rôle autorisé et mot de passe de 12 à 128 caractères requis.')
             try:db().execute('INSERT INTO users(name,email,password,role) VALUES(?,?,?,?)',(name,email,generate_password_hash(password),role));db().commit()
             except (sqlite3.IntegrityError,pymysql.IntegrityError):abort(400,description='Inscription impossible avec ces informations.')
             event('registration');flash('Compte créé. Connectez-vous.');return redirect(url_for('login'))
@@ -193,8 +193,15 @@ def create_app(config=None):
             return redirect(url_for('dashboard'))
         return render_template('cv_builder.html',draft=draft,fields=FIELDS)
     def validated_pdf(f):
-        if not f or not f.filename or not f.filename.lower().endswith('.pdf'):abort(400,description='Un CV au format PDF est requis.')
-        return f.read()
+        if not f or not f.filename or not f.filename.lower().endswith('.pdf'):
+            abort(400, description='Un CV au format PDF est requis.')
+
+        data = f.read()
+
+        if not data.startswith(b'%PDF-'):
+            abort(400, description='Le contenu du fichier PDF est invalide.')
+
+        return data
     def store_cv(data):
         path = Path(app.config['UPLOAD_FOLDER'], uuid.uuid4().hex + '.pdf')
         try:
