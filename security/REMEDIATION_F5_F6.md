@@ -1,6 +1,6 @@
 # Contribution individuelle - F5 et F6
 
-**Auteur :** <Ton nom>
+**Auteur :** Ahmed Lakti
 **Projet :** JobBoard - DevSecOps
 **Branche :** ahmed
 
@@ -44,7 +44,7 @@ le champ `csrf`.
 - Pytest : 3 tests F5 (sans jeton, faux jeton, jeton valide).
 - Controle HTTP authentifie : POST sans jeton = 400,
   profil inchange, POST avec jeton = 302.
-- Commit : <hash>.
+- Commit : dbe8a3b.
 
 ## 3. F6 - Tentatives de connexion non limitees
 
@@ -84,11 +84,11 @@ credential stuffing, password spraying).
   par IP, journalisation).
 - Controle HTTP authentifie : 5 x 401 puis 429 avec le
   bon mot de passe, aucune session creee.
-- Commit : <hash>.
+- Commit : f222edf.
 
 ## 4. Pipeline DevSecOps
 
-Fichier : .github/workflows/security-f5-f6.yml
+Fichier : .github/workflows/security.yml
 Jobs : SAST (Semgrep) -> Tests Pytest -> DAST (controles
 HTTP authentifies + OWASP ZAP baseline).
 

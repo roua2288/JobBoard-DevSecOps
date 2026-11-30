@@ -1,24 +1,26 @@
-# JobBoard — VERSION VOLONTAIREMENT VULNÉRABLE (état initial 4.2)
+# JobBoard — DevSecOps : failles initiales (4.2), corrections et pipeline bloquant (4.3)
 
-> **Cette version contient 8 failles volontaires (F1 à F8) et AUCUN des 8 correctifs.**
-> Usage strictement local, données fictives, ne jamais exposer sur Internet. Détail, cause, impact et reproduction : `security/VULNERABILITIES.md`.
+> L'application a été livrée avec **8 failles volontaires (F1 à F8)** — état initial = commit `4374948` — puis **corrigée** ; un pipeline de sécurité bloquant protège désormais chaque fusion. Usage strictement local, données fictives, ne jamais exposer sur Internet.
 
-| ID | Faille | Où |
-|---|---|---|
-| F1 | Injection SQL | `GET /?q=` |
-| F2 | XSS réfléchie (CSP retirée) | `GET /?q=` |
-| F3 | IDOR sur les CV | `GET /cv/<id>` |
-| F4 | **Broken Access Control** : élévation de privilèges (`role=admin` à l'inscription) · A01:2025 · CWE-269 | `POST /register` |
-| F5 | CSRF | `POST /profile` |
-| F6 | Pas de limitation des tentatives | `POST /login` |
-| F7 | Faux PDF accepté (extension seule) | `POST /cv/upload` |
-| F8 | Clé de session exposée | `GET /lab/session-key` |
+| ID | Faille | Où | OWASP 2025 | État |
+|---|---|---|---|---|
+| F1 | Injection SQL | `GET /?q=` | A05 · CWE-89 | corrigée |
+| F2 | XSS réfléchie (CSP retirée) | `GET /?q=` | A05 · CWE-79 | corrigée |
+| F3 | IDOR sur les CV | `GET /cv/<id>` | A01 · CWE-639 | corrigée |
+| F4 | Élévation de privilèges (`role=admin` à l'inscription) | `POST /register` | A01 · CWE-269 | corrigée |
+| F5 | CSRF | `POST /profile` | A01 · CWE-352 | corrigée |
+| F6 | Pas de limitation des tentatives | `POST /login` | A07 · CWE-307 | corrigée |
+| F7 | Faux PDF accepté (extension seule) | `POST /cv/upload` | A06 · CWE-434 | corrigée |
+| F8 | Clé de session exposée | `GET /lab/session-key` | A02 · CWE-200 | corrigée |
 
-Lancer : `DEMARRER_JOBBOARD.bat` (Windows) ou `python -m scripts.start_vulnerable` → http://127.0.0.1:8001.
-Rejouer les 8 attaques : `python scripts/compare_lab_live.py` · Tests : `python -m pytest -q`.
-Le dossier `app/lab.py` (4 exercices bonus) reste inactif sauf `LAB_MODE=1`.
+**Démonstration avant / après** (nécessite l'historique Git complet) :
+`python scripts/before_after.py` → rejoue les 8 attaques sur le commit initial (8 exploitées), puis sur le code corrigé (8 neutralisées). Sortie réelle : `evidence/F1-F8-before-after.txt`.
+Tests : `python -m pytest -q` (28 tests).
 
----
+**Où lire quoi** : `security/CONFORMITE_4_2_4_3.md` (exigence → preuve), `security/VULNERABILITIES.md` (constats et corrections), `security/THREAT_MODEL.md` (STRIDE + OWASP), `security/GATE_POLICY.md` (politique de blocage justifiée), `security/EXCEPTIONS.md`, `security/PROOF_GATES.md` (preuves de blocage).
+
+Note : `app/lab.py` (exercices bonus) reste inactif sauf `LAB_MODE=1`. L'image Docker `--target lab` et `scripts.start_vulnerable` embarquent désormais le code **corrigé** ; pour obtenir l'application vulnérable, utiliser `git worktree add ../baseline 4374948`.
+
 
 # JobBoard — Portail de recrutement DevSecOps
 
@@ -28,13 +30,13 @@ Projet pédagogique d’Ahmed Lakti et Roua Ben Amor — TEK-UP, 5 SSIR J E.
 Application serveur Flask, templates HTML/CSS, base SQLite persistante et stockage privé des CV.
 Trois rôles : candidat, recruteur et administrateur.
 
-**Livrable 4.1 et 4.2 avant correction** · [Rapport adapté du Lab 7](security/VULNERABILITIES.md).
+**Livrables 4.1, 4.2 et 4.3** · [Rapport adapté du Lab 7](security/VULNERABILITIES.md) · [Conformité au cahier des charges](security/CONFORMITE_4_2_4_3.md).
 
 ## Démarrage rapide
 
 Sous Windows, extraire l’archive puis double-cliquer sur `DEMARRER_JOBBOARD.bat`. Le lanceur utilise Python 3.12 et Git. Il ouvre **la version volontairement vulnérable** sur [http://127.0.0.1:8001](http://127.0.0.1:8001). Le terminal affiche les comptes fictifs et leur mot de passe. Garder la fenêtre ouverte et utiliser uniquement des données de test. La base SQLite et les fichiers du laboratoire sont temporaires. Chaque lancement repart de zéro.
 
-Pour voir une première faille, saisir `' OR 1=1 -- ` dans la recherche du laboratoire. L’offre fictive non publiée devient visible. Pour parcourir les huit scénarios automatiquement, installer `requests` et exécuter `python scripts/compare_lab_live.py`.
+Pour voir les huit failles avant puis après correction, installer `requests` et exécuter `python scripts/before_after.py`. Sur le commit initial, saisir `' OR 1=1 -- ` dans la recherche rend visible l’offre fictive non publiée ; sur le code corrigé, elle reste cachée.
 
 ### Laboratoire vulnérable avec Docker Desktop
 
@@ -132,10 +134,10 @@ semgrep --config security/semgrep.yaml --exclude '*lab.py' --error app
 pip-audit -r requirements.txt
 ```
 Le script dynamique crée sa base éphémère, démarre un vrai serveur local, s’authentifie et l’arrête après vérification.
-La CI .github/workflows/security.yml ajoute SAST, scans de dépendances/image, historique des secrets et IaC.
+La CI .github/workflows/security.yml exécute les cinq contrôles bloquants (SAST, dépendances, image, secrets avec caviardage, IaC), les tests de non-régression F1–F8, puis le DAST. Preuves de blocage : security/PROOF_GATES.md et workflow manuel Gate Proof.
 Le DAST livré est un test dynamique ciblé authentifié ; ce n’est pas une couverture générale OWASP ZAP.
 Consulter security/VULNERABILITIES.md pour les huit failles locales et les correctifs.
-Consulter security/THREAT_MODEL.md, GATE_POLICY.md, SECRETS.md et INCIDENT_RESPONSE.md.
+Consulter security/THREAT_MODEL.md, GATE_POLICY.md, EXCEPTIONS.md, PROOF_GATES.md, SECRETS.md et INCIDENT_RESPONSE.md.
 
 ## Observabilité
 Les événements de sécurité sont structurés en JSON, avec acteur et corrélation, sans mot de passe ni contenu du CV.
@@ -181,9 +183,9 @@ Ces liens sont des références à consulter ; aucune capture ni preuve externe 
 ## Métriques et comparaison avant après
 GET /metrics, accessible uniquement après connexion administrateur, expose jobboard_security_events_total par type d’événement. Pour un collecteur Prometheus autonome, prévoir une authentification de service distincte ; aucun accès public aux métriques n’est livré.
 ```bash
-python scripts/compare_lab_live.py
+python scripts/before_after.py
 ```
-Ce script compare les routes normales de JobBoard sur deux instances locales jetables. Il vérifie l’injection SQL, la XSS réfléchie, l’IDOR et le contrôle d’accès défaillant (F4). Voir [la procédure de vérification des exigences 4.1 et 4.2](security/VERIFICATION_4_1_4_2.md).
+Ce script rejoue les huit attaques sur deux instances locales jetables (commit initial, puis code corrigé). Voir [la procédure de vérification des exigences 4.1 et 4.2](security/VERIFICATION_4_1_4_2.md).
 
 ## Créer son CV
 

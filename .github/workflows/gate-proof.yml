@@ -1,0 +1,84 @@
+name: Gate Proof - the pipeline must block
+
+# Lancement manuel (onglet Actions > Run workflow). Chaque job fabrique volontairement
+# un secret ou une dépendance critique dans un dossier JETABLE du runner (le dépôt reste
+# propre), exécute le MÊME contrôle que security.yml et réussit uniquement si ce contrôle
+# ÉCHOUE. Un job vert ici = preuve que le blocage fonctionne.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proof-secret-blocks:
+    name: Proof - a pushed secret fails Gitleaks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build a throwaway repo containing a fake token (never stored in this repo)
+        run: |
+          mkdir -p "$RUNNER_TEMP/leak" && cd "$RUNNER_TEMP/leak"
+          git init -q && git config user.email proof@example.test && git config user.name proof
+          TOKEN="ghp_$(openssl rand -hex 18)"
+          echo "::add-mask::$TOKEN"
+          echo "GITHUB_TOKEN=$TOKEN" > deploy.env
+          git add . && git commit -qm "chore: add deploy config"
+
+      - name: Run the SAME Gitleaks gate as security.yml (expected to FAIL)
+        id: gate
+        continue-on-error: true
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/leak:/repo" \
+            ghcr.io/gitleaks/gitleaks:v8.21.2 \
+            git /repo --redact=100 \
+            --log-opts="--all" \
+            --report-format=json \
+            --report-path=/repo/gitleaks-proof.json \
+            --exit-code=1
+
+      - name: Assert the gate blocked
+        run: |
+          echo "Gate outcome: ${{ steps.gate.outcome }}"
+          test "${{ steps.gate.outcome }}" = "failure"
+          grep -q '"Secret": "REDACTED"' "$RUNNER_TEMP/leak/gitleaks-proof.json"
+
+      - name: Upload redacted proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: proof-secret-gate
+          path: ${{ runner.temp }}/leak/gitleaks-proof.json
+
+  proof-critical-vuln-blocks:
+    name: Proof - a critical dependency fails Trivy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build a throwaway manifest with a known critical CVE (PyYAML 5.3.1, CVE-2020-14343)
+        run: |
+          mkdir -p "$RUNNER_TEMP/vuln"
+          printf 'PyYAML==5.3.1\n' > "$RUNNER_TEMP/vuln/requirements.txt"
+
+      - name: Run the SAME Trivy SCA gate as security.yml (expected to FAIL)
+        id: gate
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: ${{ runner.temp }}/vuln/requirements.txt
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          format: table
+          output: sca-proof.txt
+
+      - name: Assert the gate blocked
+        run: |
+          echo "Gate outcome: ${{ steps.gate.outcome }}"
+          test "${{ steps.gate.outcome }}" = "failure"
+
+      - name: Upload proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: proof-critical-vuln-gate
+          path: sca-proof.txt

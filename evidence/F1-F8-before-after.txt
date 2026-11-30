@@ -1,0 +1,20 @@
+# Preuve 4.2 - rejeu des 8 attaques avant/apres correction
+# Commande : python scripts/before_after.py
+# Date : 2026-11-29T18:00:15Z | AVANT = commit 4374948 | APRES = ce7378f (+ modifications locales)
+AVANT F1 SQLi offre privée visible=True
+AVANT F2 XSS script brut=True, CSP=False
+AVANT F3 IDOR HTTP 200
+AVANT F4 rôle admin inscription HTTP 302, métriques HTTP 200
+AVANT F5 CSRF HTTP 302, profil modifié=True
+AVANT F6 limitation connexion sixième essai HTTP 302
+AVANT F7 faux PDF HTTP 302, fichiers enregistrés=1
+AVANT F8 fuite de clé HTTP 200, session forgée métriques HTTP 200
+APRÈS F1 SQLi offre privée visible=False
+APRÈS F2 XSS script brut=False, CSP=True
+APRÈS F3 IDOR HTTP 403
+APRÈS F4 rôle admin inscription HTTP 400, métriques HTTP 302
+APRÈS F5 CSRF HTTP 400, profil modifié=False
+APRÈS F6 limitation connexion sixième essai HTTP 429
+APRÈS F7 faux PDF HTTP 400, fichiers enregistrés=0
+APRÈS F8 fuite de clé HTTP 404, session forgée métriques HTTP 302
+OK: 8 failles exploitées avant correction, neutralisées après.
