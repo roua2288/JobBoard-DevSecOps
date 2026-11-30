@@ -44,7 +44,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install dependencies
-        run: pip install -r requirements.txt pytest
+        run: pip install -r requirements.txt pytest requests
 
       - name: Run all security tests
         run: python -m pytest tests/test_f1_f2.py tests/test_f3_f8.py tests/test_f4_f7.py tests/test_f5_f6.py tests/test_vulnerabilities.py -v --junitxml=security-results.xml
