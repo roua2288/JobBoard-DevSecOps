@@ -1,0 +1,32 @@
+rules:
+  - id: jobboard-f8-secret-key-exposed
+    message: SECRET_KEY must never be returned in an HTTP response (F8, CWE-200).
+    severity: ERROR
+    languages: [python]
+    pattern: return <... $APP.config['SECRET_KEY'] ...>
+    metadata:
+      cwe: CWE-200
+      owasp: A01:2025
+      category: security
+
+  - id: jobboard-f3-cv-download-without-authorization
+    message: A CV file is sent without an ownership check (no abort(403)). Verify the user's right on the CV before send_file (F3, CWE-639).
+    severity: ERROR
+    languages: [python]
+    paths:
+      exclude:
+        - '**/app/lab.py'
+    patterns:
+      - pattern: |
+          def $F(...):
+              ...
+              send_file(<... $CV['path'] ...>, ...)
+      - pattern-not: |
+          def $F(...):
+              ...
+              abort(403)
+              ...
+    metadata:
+      cwe: CWE-639
+      owasp: A01:2025
+      category: security
