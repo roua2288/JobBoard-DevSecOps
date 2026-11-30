@@ -9,7 +9,7 @@
   Sinon : evenement access_denied + HTTP 403.
 - Tests : tests/test_f3_f8.py
 
-## F8 - Exposition de la cle de session  (CWE-200, OWASP A01)
+## F8 - Exposition de la cle de session  (CWE-200, OWASP A02:2025 Security Misconfiguration)
 - Fichier : app/__init__.py
 - Cause : route GET /lab/session-key renvoyant SECRET_KEY, enregistree meme hors LAB_MODE.
 - Correction : route supprimee. La cle ne doit jamais etre renvoyee par l'application.
@@ -28,7 +28,7 @@
 ## Preuves
 
 - Avant : evidence/lab07-4.2.txt
-- Apres : evidence/F1-F8-after.txt
+- Apres : evidence/F1-F8-after.txt et evidence/F1-F8-before-after.txt
 
 ## Limites
 

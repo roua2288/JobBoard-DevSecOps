@@ -1,0 +1,71 @@
+# Règles génériques (hors F1-F8) : empêchent la réintroduction de classes de défauts
+# courantes dans Flask. Sévérité ERROR = bloquant (voir security/GATE_POLICY.md §2).
+rules:
+  - id: jobboard-flask-debug-enabled
+    message: Flask debug mode exposes the Werkzeug debugger (remote code execution). Never enable it.
+    severity: ERROR
+    languages: [python]
+    pattern: $APP.run(..., debug=True, ...)
+    metadata: {cwe: CWE-489, owasp: "A02:2025", category: security}
+
+  - id: jobboard-hardcoded-secret-key
+    message: SECRET_KEY must come from the environment, never from a string literal.
+    severity: ERROR
+    languages: [python]
+    pattern-either:
+      - pattern: $APP.secret_key = "..."
+      - pattern: $APP.config["SECRET_KEY"] = "..."
+      - pattern: $APP.config['SECRET_KEY'] = '...'
+    metadata: {cwe: CWE-798, owasp: "A04:2025", category: security}
+
+  - id: jobboard-sql-string-formatting
+    message: SQL built with f-string, % or .format() is injectable. Use bound parameters.
+    severity: ERROR
+    languages: [python]
+    pattern-either:
+      - pattern: $DB.execute(f"...", ...)
+      - pattern: $DB.execute("..." % ..., ...)
+      - pattern: $DB.execute("...".format(...), ...)
+    metadata: {cwe: CWE-89, owasp: "A05:2025", category: security}
+
+  - id: jobboard-shell-true
+    message: subprocess with shell=True allows command injection.
+    severity: ERROR
+    languages: [python]
+    pattern: subprocess.$FN(..., shell=True, ...)
+    metadata: {cwe: CWE-78, owasp: "A05:2025", category: security}
+
+  - id: jobboard-eval-exec
+    message: eval()/exec() on dynamic data allows code injection.
+    severity: ERROR
+    languages: [python]
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+    metadata: {cwe: CWE-95, owasp: "A05:2025", category: security}
+
+  - id: jobboard-unsafe-deserialization
+    message: pickle / yaml.load on untrusted data allows code execution.
+    severity: ERROR
+    languages: [python]
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+      - pattern: yaml.load(...)
+    metadata: {cwe: CWE-502, owasp: "A08:2025", category: security}
+
+  - id: jobboard-tls-verification-disabled
+    message: Disabling TLS verification enables man-in-the-middle attacks.
+    severity: ERROR
+    languages: [python]
+    pattern: requests.$FN(..., verify=False, ...)
+    metadata: {cwe: CWE-295, owasp: "A04:2025", category: security}
+
+  - id: jobboard-weak-hash
+    message: MD5/SHA-1 are not acceptable for passwords or tokens. Review usage (WARNING, non-blocking).
+    severity: WARNING
+    languages: [python]
+    pattern-either:
+      - pattern: hashlib.md5(...)
+      - pattern: hashlib.sha1(...)
+    metadata: {cwe: CWE-328, owasp: "A04:2025", category: security}

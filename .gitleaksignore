@@ -1,2 +1,11 @@
+# Faux positifs historiques vérifiés (voir security/EXCEPTIONS.md, entrées GL-001 et GL-002).
+# Règle : exclusion par EMPREINTE uniquement (jamais par chemin ou règle), avec échéance de revue.
+# Format du commentaire lu par scripts/check_exceptions.py :
+#   # exception: <id> | review-until: AAAA-MM-JJ | owner: <responsable>
+# Passé la date, le job « Secret Scanning » échoue tant que l'entrée n'est pas revalidée ou supprimée.
+
+# exception: GL-001 | review-until: 2027-02-27 | owner: Equipe JobBoard (tests F4/F7)
 7f4794cf5cd0a1be7d2cb8007ef5a83959946c49:tests/test_f4_f7.py:generic-api-key:9
+
+# exception: GL-002 | review-until: 2027-02-27 | owner: Equipe JobBoard (tests F3/F8)
 7d6ca7dee5efb6045818e3b0455bd75b60800ed6:tests/test_f3_f8.py:generic-api-key:15

@@ -6,7 +6,7 @@ rules:
     pattern: return <... $APP.config['SECRET_KEY'] ...>
     metadata:
       cwe: CWE-200
-      owasp: A01:2025
+      owasp: A02:2025
       category: security
 
   - id: jobboard-f3-cv-download-without-authorization

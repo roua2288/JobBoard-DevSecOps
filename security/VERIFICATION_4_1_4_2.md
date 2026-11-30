@@ -2,7 +2,7 @@
 
 Le [rapport adapté du Lab 7](VULNERABILITIES.md) contient les commandes Docker, la méthode de démonstration, les huit constats et leur cartographie OWASP 2025 / CWE. Le [modèle STRIDE](THREAT_MODEL.md) couvre les six catégories de menaces. La [sortie de test HTTP](../evidence/lab07-4.2.txt) contient uniquement la preuve des constats initiaux.
 
-Pour le 4.1, construire et contrôler l’image volontairement vulnérable `jobboard:lab`. Pour le 4.2, exécuter `python scripts/compare_lab_live.py`.
+Pour le 4.1, construire et contrôler l’image volontairement vulnérable `jobboard:lab`. Pour le 4.2, exécuter `python scripts/before_after.py` (avant puis après correction) ; la traçabilité complète est dans [CONFORMITE_4_2_4_3.md](CONFORMITE_4_2_4_3.md). Attention : `jobboard:lab` embarque désormais le code corrigé.
 
 ## 4.2 - Validation collective apres correction
 

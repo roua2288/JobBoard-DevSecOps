@@ -1,0 +1,14 @@
+# Preuve locale - porte SAST (Semgrep 1.187.0), regles security/semgrep-*.yaml, severite ERROR = bloquant
+# Date : 2026-11-29T18:01:59Z
+
+## Code AVANT correction (commit initial 4374948) -> le build DOIT echouer
+ - jobboard-f5-csrf-route-exemption | __init__.py:64
+ - jobboard-f8-secret-key-exposed | __init__.py:82
+ - jobboard-f1-sql-injection | __init__.py:108
+ - jobboard-f2-reflected-xss | __init__.py:110
+ - jobboard-f3-cv-download-without-authorization | __init__.py:223
+findings bloquants : 5
+exit code semgrep = 1  (non nul => build casse)
+
+## Code APRES correction (arborescence courante) -> le build DOIT passer
+exit code semgrep = 0  (0 => build passe, 0 finding)

@@ -2,7 +2,7 @@ name: JobBoard DevSecOps Security Pipeline
 
 on:
   push:
-    branches: [main, integration]
+    branches: [main, integration, 'proof/**']
   pull_request:
     branches: [main, integration]
 
@@ -28,10 +28,10 @@ jobs:
         run: pip install semgrep
 
       - name: Security analysis
-        run: semgrep scan --config security/semgrep-f1-f2.yaml --config security/semgrep-f3-f8.yaml --config security/semgrep-f5-f6.yaml --error app/
+        run: semgrep scan --config security/semgrep-f1-f2.yaml --config security/semgrep-f3-f8.yaml --config security/semgrep-f5-f6.yaml --config security/semgrep-generic.yaml --error app/
 
   security-tests:
-    name: Security Tests - F1 to F8
+    name: Security Tests - F1 to F8 (non-regression)
     runs-on: ubuntu-latest
 
     steps:
@@ -47,7 +47,7 @@ jobs:
         run: pip install -r requirements.txt pytest
 
       - name: Run all security tests
-        run: python -m pytest tests/test_f1_f2.py tests/test_f3_f8.py tests/test_f4_f7.py tests/test_f5_f6.py -v --junitxml=security-results.xml
+        run: python -m pytest tests/test_f1_f2.py tests/test_f3_f8.py tests/test_f4_f7.py tests/test_f5_f6.py tests/test_vulnerabilities.py -v --junitxml=security-results.xml
 
       - name: Upload security report
         if: always()
@@ -236,11 +236,19 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check exception register (expired or undocumented entries block)
+        run: python scripts/check_exceptions.py
+
       - name: Scan Git history
         run: |
           docker run --rm \
             -v "$PWD:/repo" \
-            ghcr.io/gitleaks/gitleaks:latest \
+            ghcr.io/gitleaks/gitleaks:v8.21.2 \
             git /repo --redact=100 \
             --log-opts="--all" \
             --report-format=json \
@@ -283,16 +291,17 @@ jobs:
           path: container-report.txt
 
   iac:
-    name: IaC Security - Trivy
+    name: IaC Security - Trivy (k8s + Dockerfile)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Scan Kubernetes manifests
+      - name: Scan Kubernetes manifests and Dockerfile
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
-          scan-ref: k8s/
+          scan-ref: .
+          skip-dirs: .venv,tests,evidence
           severity: HIGH,CRITICAL
           exit-code: '1'
           format: table
