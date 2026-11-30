@@ -1,0 +1,117 @@
+name: K8s Hardening Pipeline (4.5)
+
+on:
+  push:
+    branches: [ahmed]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# shell: bash explicite => pipefail actif : un échec dans "script | tee" fait échouer l'étape.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+
+  iac-scan:
+    name: IaC - Trivy sur les manifestes Kubernetes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Scan des manifestes (HIGH et CRITICAL bloquent)
+        # Même version de Trivy que scripts/verify_container.sh. Les charges de test volontairement
+        # non conformes sont dans tests/k8s/, hors du périmètre k8s/ scanné ici.
+        run: |
+          docker run --rm -v "$PWD:/work:ro" aquasec/trivy:0.69.3 \
+            config --severity HIGH,CRITICAL --exit-code 1 /work/k8s
+
+  deploy-and-verify:
+    name: Déploiement durci et vérifications sur kind
+    runs-on: ubuntu-latest
+    needs: [iac-scan]
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Prepare evidence folder
+        run: mkdir -p evidence/k8s
+
+      - name: Build application image (cible reference)
+        run: docker build --target reference -t jobboard:local .
+
+      - name: Create kind cluster (CNI par défaut désactivé)
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: jobboard
+          config: .github/kind-config.yaml
+          # Sans CNI les noeuds restent NotReady : on n'attend pas ici, Calico est installé à l'étape suivante.
+          wait: 0s
+
+      - name: Install Calico (applique réellement les NetworkPolicy)
+        run: |
+          kubectl apply --server-side -f https://raw.githubusercontent.com/projectcalico/calico/v3.28.2/manifests/calico.yaml
+          kubectl -n kube-system rollout status daemonset/calico-node --timeout=300s
+          kubectl -n kube-system rollout status deployment/calico-kube-controllers --timeout=300s
+          kubectl wait --for=condition=Ready nodes --all --timeout=300s
+          kubectl -n kube-system rollout status deployment/coredns --timeout=300s
+
+      - name: Load image into the cluster
+        run: kind load docker-image jobboard:local --name jobboard
+
+      - name: Apply admission policy (avant toute charge applicative)
+        run: kubectl apply -f k8s/admission-policy.yaml
+
+      - name: Deploy namespace, application and service
+        # Namespace avec Pod Security Admission "restricted", ServiceAccount sans jeton, PVC, Deployment durci, Service.
+        run: kubectl apply -f k8s/app.yaml
+
+      - name: Create runtime secret (jamais dans un manifeste)
+        run: bash scripts/k8s-create-secret.sh
+
+      - name: Apply RBAC (moindre privilège)
+        run: kubectl apply -f k8s/rbac.yaml
+
+      - name: Wait for the application
+        run: kubectl -n jobboard rollout status deployment/jobboard --timeout=300s
+
+      - name: Runtime hardening and secrets checks
+        run: bash scripts/k8s-runtime-checks.sh | tee evidence/k8s/runtime-checks.txt
+
+      - name: Admission control - non-compliant workloads are rejected
+        run: sh scripts/admission-test.sh 2>&1 | tee evidence/k8s/admission-test.txt
+
+      - name: RBAC - least privilege
+        run: bash scripts/k8s-rbac-test.sh | tee evidence/k8s/rbac-test.txt
+
+      - name: Network segmentation - default deny then targeted allow
+        run: bash scripts/k8s-network-test.sh | tee evidence/k8s/network-test.txt
+
+      - name: Collect diagnostics
+        if: always()
+        run: |
+          {
+            echo "### nodes"; kubectl get nodes -o wide
+            echo "### pods (all namespaces)"; kubectl get pods -A -o wide
+            echo "### jobboard objects"; kubectl -n jobboard get all,pvc,networkpolicy,sa,role,rolebinding
+            echo "### admission policy"; kubectl get validatingadmissionpolicy,validatingadmissionpolicybinding
+            echo "### describe jobboard pods"; kubectl -n jobboard describe pods
+            echo "### application logs"; kubectl -n jobboard logs deploy/jobboard --tail=100
+            echo "### recent events"; kubectl get events -A --sort-by=.lastTimestamp | tail -60
+          } > evidence/k8s/diagnostics.txt 2>&1 || true
+
+      - name: Upload Kubernetes evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: k8s-hardening-evidence
+          path: evidence/k8s/

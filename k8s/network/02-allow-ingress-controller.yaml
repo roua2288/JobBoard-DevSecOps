@@ -1,12 +1,5 @@
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: default-deny
-  namespace: jobboard
-spec:
-  podSelector: {}
-  policyTypes: [Ingress, Egress]
----
+# Étape 2 : autorisation ciblée. Seul le contrôleur ingress-nginx peut joindre l'application, uniquement sur TCP 8000.
+# namespaceSelector ET podSelector dans le même élément "from" : les deux conditions doivent être vraies.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

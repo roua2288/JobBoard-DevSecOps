@@ -113,13 +113,16 @@ python -c "import secrets; print(secrets.token_hex(32))" > /tmp/jobboard-session
 kubectl -n jobboard create secret generic jobboard-runtime --from-file=SECRET_KEY=/tmp/jobboard-session-key
 rm /tmp/jobboard-session-key
 kubectl -n jobboard rollout status deployment/jobboard
-kubectl apply -f k8s/network.yaml
+kubectl apply -f k8s/admission-policy.yaml
+kubectl apply -f k8s/rbac.yaml
+kubectl apply -f k8s/network/
 kubectl -n jobboard port-forward service/jobboard 8000:8000
 ```
 Le port-forward est réservé à la démonstration opérateur ; il ne constitue pas une preuve de filtrage du trafic inter-pods.
 Pour un Ingress, installer ingress-nginx et appliquer k8s/ingress.yaml ; configurer jobboard.local dans votre résolution locale. Pour une exposition partagée, ajouter un nom réel, TLS et cookies Secure.
 Initialiser les comptes de test via un kubectl exec avec DEMO_PASSWORD fourni temporairement dans l’environnement du processus seed, sans le committer ni le laisser dans un manifeste.
-Tester le refus d’un pod non conforme : sh scripts/admission-test.sh. Lire le motif réel du refus.
+Tester le refus de charges non conformes : sh scripts/admission-test.sh. Lire le motif réel du refus.
+Le durcissement Kubernetes (admission, RBAC, segmentation réseau, secrets) est déployé et vérifié automatiquement sur un cluster kind jetable par le workflow `.github/workflows/k8s-hardening.yml`. Détails et limites : [security/K8S_HARDENING.md](security/K8S_HARDENING.md).
 Une seule réplique : SQLite et PVC ReadWriteOnce. Migration PostgreSQL et réplication restent des extensions possibles.
 
 ## Tests et sécurité
