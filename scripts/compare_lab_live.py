@@ -1,4 +1,8 @@
-"""Replay the eight initial attacks on an isolated, ephemeral localhost HTTP server."""
+"""Replay the eight initial attacks on an isolated, ephemeral localhost HTTP server.
+
+vulnerable=True  : asserts every flaw is exploitable (baseline commit 4374948).
+vulnerable=False : asserts every flaw is neutralised (current code).
+"""
 import io
 import os
 import re
@@ -160,5 +164,6 @@ def replay(factory, directory, vulnerable):
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="jobboard-audit-") as tmp:
         root = Path(tmp)
-        replay(create_app, root, vulnerable=True)
-    print("OK: 8 failles reproduites sur HTTP local.")
+        replay(create_app, root, vulnerable=False)
+    print("OK: 8 failles neutralisees sur HTTP local. "
+          "Pour la comparaison AVANT/APRES : python scripts/before_after.py")

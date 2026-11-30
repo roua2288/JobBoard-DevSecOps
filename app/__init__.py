@@ -33,7 +33,13 @@ def create_app(config=None):
     Path(app.config['DATABASE']).parent.mkdir(parents=True,exist_ok=True)
     Path(app.config['UPLOAD_FOLDER']).mkdir(parents=True,exist_ok=True)
     app.logger.setLevel(logging.INFO)
-    attempts=defaultdict(list)
+    # F6 : limitation des tentatives de connexion (fenêtre glissante, en mémoire du processus).
+    LOGIN_WINDOW=300;LOGIN_MAX_PER_ACCOUNT=5;LOGIN_MAX_PER_IP=20
+    attempts=defaultdict(list)  # échecs par couple (ip, email)
+    ip_attempts=defaultdict(list)  # échecs par ip, tous comptes confondus
+    def blocked(bucket,key,limit,now):
+        bucket[key]=[t for t in bucket[key] if now-t<LOGIN_WINDOW]
+        return len(bucket[key])>=limit
     def db():
         if 'db' not in g:
             if app.config['DB_ENGINE']=='mysql':g.db=MySQLDatabase(app.config)
@@ -61,7 +67,7 @@ def create_app(config=None):
         g.correlation=uuid.uuid4().hex
         g.user=db().execute('SELECT * FROM users WHERE id=? AND active=1',(session.get('uid'),)).fetchone()
         session.setdefault('csrf',secrets.token_urlsafe(32))
-        if request.method in ('POST','PUT','PATCH','DELETE') and request.endpoint != 'profile':
+        if request.method in ('POST','PUT','PATCH','DELETE'):
             token=request.form.get('csrf') or request.headers.get('X-CSRF-Token','')
             if not secrets.compare_digest(token,session['csrf']):event('csrf_rejected');abort(400,description='Jeton de formulaire invalide. Rechargez la page.')
     @app.after_request
@@ -77,15 +83,12 @@ def create_app(config=None):
     def error(e):return render_template('error.html',error=e),e.code
     @app.route('/health')
     def health():db().execute('SELECT 1');return jsonify(status='healthy')
-    @app.get('/lab/session-key')
-    def expose_session_key():
-        return jsonify(signing_key=app.config['SECRET_KEY'])
     @app.route('/register',methods=['GET','POST'])
     def register():
         if request.method=='POST':
             name=request.form.get('name','').strip();email=request.form.get('email','').strip().lower();password=request.form.get('password','');role=request.form.get('role')
             if password!=request.form.get('confirm'):abort(400,description='Les deux mots de passe ne correspondent pas.')
-            if not name or len(name)>100 or '@' not in email or len(email)>254 or len(password)<12 or len(password)>128 or role not in ('candidate','recruiter','admin'):abort(400,description='Nom et email valides, rôle autorisé et mot de passe de 12 à 128 caractères requis.')
+            if not name or len(name)>100 or '@' not in email or len(email)>254 or len(password)<12 or len(password)>128 or role not in ('candidate','recruiter'):abort(400,description='Nom et email valides, rôle autorisé et mot de passe de 12 à 128 caractères requis.')
             try:db().execute('INSERT INTO users(name,email,password,role) VALUES(?,?,?,?)',(name,email,generate_password_hash(password),role));db().commit()
             except (sqlite3.IntegrityError,pymysql.IntegrityError):abort(400,description='Inscription impossible avec ces informations.')
             event('registration');flash('Compte créé. Connectez-vous.');return redirect(url_for('login'))
@@ -93,12 +96,19 @@ def create_app(config=None):
     @app.route('/login',methods=['GET','POST'])
     def login():
         if request.method=='POST':
-            # Process-local rate limit; use a shared limiter at the ingress for multiple replicas.
-            ip=request.remote_addr or 'unknown';now=time.monotonic();attempts[ip]=[t for t in attempts[ip] if now-t<300]
-            attempts[ip].append(now)
-            u=db().execute('SELECT * FROM users WHERE email=? AND active=1',(request.form.get('email','').strip().lower(),)).fetchone()
-            if not u or not check_password_hash(u['password'],request.form.get('password','')):event('login_failed');flash('Identifiants incorrects.');return render_template('auth.html',register=False),401
-            session.clear();session['uid']=u['id'];session['csrf']=secrets.token_urlsafe(32);g.user=u;event('login_success');attempts.pop(ip,None);return redirect(url_for('dashboard'))
+            # Limiteur local au processus ; derrière plusieurs réplicas, utiliser un limiteur partagé (ingress, Redis).
+            ip=request.remote_addr or 'unknown';email=request.form.get('email','').strip().lower();now=time.monotonic();key=(ip,email)
+            lock_account=blocked(attempts,key,LOGIN_MAX_PER_ACCOUNT,now);lock_ip=blocked(ip_attempts,ip,LOGIN_MAX_PER_IP,now)
+            if lock_account or lock_ip:
+                oldest=attempts[key][0] if lock_account else ip_attempts[ip][0]
+                event('login_blocked',ip);flash('Trop de tentatives de connexion. Réessayez plus tard.')
+                response=app.response_class(render_template('auth.html',register=False),status=429)
+                response.headers['Retry-After']=str(int(LOGIN_WINDOW-(now-oldest))+1);return response
+            u=db().execute('SELECT * FROM users WHERE email=? AND active=1',(email,)).fetchone()
+            if not u or not check_password_hash(u['password'],request.form.get('password','')):
+                attempts[key].append(now);ip_attempts[ip].append(now)
+                event('login_failed');flash('Identifiants incorrects.');return render_template('auth.html',register=False),401
+            session.clear();session['uid']=u['id'];session['csrf']=secrets.token_urlsafe(32);g.user=u;event('login_success');attempts.pop(key,None);return redirect(url_for('dashboard'))
         return render_template('auth.html',register=False)
     @app.post('/logout')
     def logout():session.clear();return redirect(url_for('index'))
@@ -196,8 +206,15 @@ def create_app(config=None):
             return redirect(url_for('dashboard'))
         return render_template('cv_builder.html',draft=draft,fields=FIELDS)
     def validated_pdf(f):
-        if not f or not f.filename or not f.filename.lower().endswith('.pdf'):abort(400,description='Un CV au format PDF est requis.')
-        return f.read()
+        if not f or not f.filename or not f.filename.lower().endswith('.pdf'):
+            abort(400, description='Un CV au format PDF est requis.')
+
+        data = f.read()
+
+        if not data.startswith(b'%PDF-'):
+            abort(400, description='Le contenu du fichier PDF est invalide.')
+
+        return data
     def store_cv(data):
         path = Path(app.config['UPLOAD_FOLDER'], uuid.uuid4().hex + '.pdf')
         try:
@@ -225,6 +242,12 @@ def create_app(config=None):
     def cv_download(cv_id):
         cv=db().execute('SELECT * FROM cvs WHERE id=?',(cv_id,)).fetchone()
         if not cv:abort(404)
+        # F3 (IDOR) : le simple fait d'être connecté ne suffit pas. Il faut être
+        # le propriétaire du CV, ou le recruteur propriétaire d'une offre à laquelle ce CV a été soumis.
+        allowed=cv['owner']==g.user['id']
+        if not allowed and g.user['role']=='recruiter':
+            allowed=db().execute('SELECT 1 FROM applications a JOIN jobs j ON j.id=a.job WHERE a.cv=? AND j.owner=?',(cv_id,g.user['id'])).fetchone() is not None
+        if not allowed:event('access_denied','cv_download');abort(403)
         event('cv_downloaded',cv_id);return send_file(Path(app.config['UPLOAD_FOLDER']).resolve()/cv['path'],as_attachment=True,download_name='CV.pdf',mimetype='application/pdf')
     @app.post('/jobs/<int:job_id>/apply')
     @require('candidate')
