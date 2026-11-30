@@ -1,0 +1,10 @@
+# Étape 1 : refus par défaut, en entrée ET en sortie, pour tous les pods du namespace.
+# L'application n'émet aucune connexion sortante (SQLite local) : l'egress reste donc totalement fermé, DNS compris.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: jobboard
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]

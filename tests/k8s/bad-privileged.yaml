@@ -1,0 +1,13 @@
+# Conteneur privilégié sur le réseau de l'hôte. Attendu : refus par Pod Security Admission.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-privileged
+spec:
+  hostNetwork: true
+  containers:
+    - name: c
+      image: busybox:1.37
+      command: ["sleep", "60"]
+      securityContext:
+        privileged: true
