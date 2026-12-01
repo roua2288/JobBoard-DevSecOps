@@ -1,6 +1,8 @@
 import functools
 import json
 import logging
+import sys
+from datetime import datetime, timezone
 import os
 import secrets
 import sqlite3
@@ -32,7 +34,12 @@ def create_app(config=None):
     if not app.config['SECRET_KEY']: raise RuntimeError('Définir SECRET_KEY avec une valeur aléatoire avant de démarrer.')
     Path(app.config['DATABASE']).parent.mkdir(parents=True,exist_ok=True)
     Path(app.config['UPLOAD_FOLDER']).mkdir(parents=True,exist_ok=True)
+    app.logger.handlers.clear()
+    handler = logging.StreamHandler(sys.stdout)
+    handler.setFormatter(logging.Formatter('%(message)s'))
+    app.logger.addHandler(handler)
     app.logger.setLevel(logging.INFO)
+    app.logger.propagate = False
     # F6 : limitation des tentatives de connexion (fenêtre glissante, en mémoire du processus).
     LOGIN_WINDOW=300;LOGIN_MAX_PER_ACCOUNT=5;LOGIN_MAX_PER_IP=20
     attempts=defaultdict(list)  # échecs par couple (ip, email)
@@ -52,7 +59,25 @@ def create_app(config=None):
     def event(kind,target=''):
         actor=g.user['id'] if getattr(g,'user',None) else None
         db().execute('INSERT INTO events(actor,event,target,correlation) VALUES(?,?,?,?)',(actor,kind,str(target),g.correlation));db().commit()
-        app.logger.info(json.dumps(dict(event=kind,actor=actor,target=str(target),correlation_id=g.correlation)))
+        severity = {
+            'login_blocked': 'HIGH',
+            'login_failed': 'WARNING',
+            'access_denied': 'WARNING',
+            'upload_rejected': 'WARNING',
+            'csrf_rejected': 'WARNING',
+        }.get(kind, 'INFO')
+
+        record = {
+            'timestamp': datetime.now(timezone.utc).isoformat(),
+            'service': 'jobboard',
+            'event': kind,
+            'severity': severity,
+            'correlation_id': g.correlation,
+            'endpoint': request.endpoint,
+            'method': request.method
+        }
+
+        app.logger.info(json.dumps(record))
     def require(*roles):
         def decorator(fn):
             @functools.wraps(fn)
@@ -101,7 +126,7 @@ def create_app(config=None):
             lock_account=blocked(attempts,key,LOGIN_MAX_PER_ACCOUNT,now);lock_ip=blocked(ip_attempts,ip,LOGIN_MAX_PER_IP,now)
             if lock_account or lock_ip:
                 oldest=attempts[key][0] if lock_account else ip_attempts[ip][0]
-                event('login_blocked',ip);flash('Trop de tentatives de connexion. Réessayez plus tard.')
+                event('login_blocked');flash('Trop de tentatives de connexion. Réessayez plus tard.')
                 response=app.response_class(render_template('auth.html',register=False),status=429)
                 response.headers['Retry-After']=str(int(LOGIN_WINDOW-(now-oldest))+1);return response
             u=db().execute('SELECT * FROM users WHERE email=? AND active=1',(email,)).fetchone()
@@ -139,14 +164,47 @@ def create_app(config=None):
             applications=db().execute('SELECT a.*,j.title,u.name,c.original FROM applications a JOIN jobs j ON j.id=a.job JOIN users u ON u.id=a.candidate JOIN cvs c ON c.id=a.cv WHERE j.owner=? ORDER BY a.id DESC',(uid,)).fetchall()
             return render_template('recruiter.html',jobs=jobs,applications=applications)
         return render_template('admin.html',users=db().execute('SELECT id,name,email,role,active FROM users').fetchall(),jobs=db().execute('SELECT * FROM jobs ORDER BY id DESC').fetchall(),events=db().execute('SELECT * FROM events ORDER BY id DESC LIMIT 50').fetchall())
+    def security_metrics():
+        rows=db().execute('SELECT event,count(*) total FROM events GROUP BY event').fetchall()
+        body='# HELP jobboard_security_events_total Recorded security events.\n# TYPE jobboard_security_events_total counter\n'
+        counts = {
+            'login_failed': 0,
+            'login_blocked': 0,
+            'login_success': 0,
+            'access_denied': 0,
+            'csrf_rejected': 0,
+            'upload_rejected': 0,
+        }
+
+        for row in rows:
+            counts[row['event']] = row['total']
+
+        for event_name, total in sorted(counts.items()):
+            body += (
+                'jobboard_security_events_total{event="'
+                + event_name + '"} ' + str(total) + '\n'
+            )
+        return app.response_class(body,mimetype='text/plain')
     @app.get('/metrics')
     @require('admin')
     def metrics():
-        rows=db().execute('SELECT event,count(*) total FROM events GROUP BY event').fetchall()
-        body='# HELP jobboard_security_events_total Recorded security events.\n# TYPE jobboard_security_events_total counter\n'
-        for row in rows:
-            body+='jobboard_security_events_total{event="'+row['event']+'"} '+str(row['total'])+'\n'
-        return app.response_class(body,mimetype='text/plain')
+        return security_metrics()
+
+    @app.get('/internal/metrics')
+    def monitoring_metrics():
+        expected = os.environ.get('METRICS_TOKEN', '')
+        if not expected:
+            abort(404)
+
+        provided = request.headers.get('Authorization', '')
+        if not secrets.compare_digest(
+            provided.encode('utf-8'),
+            ('Bearer ' + expected).encode('utf-8')
+        ):
+            abort(401)
+
+        return security_metrics()
+
     @app.route('/profile',methods=['GET','POST'])
     @require()
     def profile():
@@ -207,11 +265,13 @@ def create_app(config=None):
         return render_template('cv_builder.html',draft=draft,fields=FIELDS)
     def validated_pdf(f):
         if not f or not f.filename or not f.filename.lower().endswith('.pdf'):
+            event('upload_rejected','invalid_extension')
             abort(400, description='Un CV au format PDF est requis.')
 
         data = f.read()
 
         if not data.startswith(b'%PDF-'):
+            event('upload_rejected','invalid_signature')
             abort(400, description='Le contenu du fichier PDF est invalide.')
 
         return data
