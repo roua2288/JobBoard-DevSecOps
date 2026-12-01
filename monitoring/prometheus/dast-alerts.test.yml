@@ -1,0 +1,144 @@
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 5s
+
+tests:
+  - name: DAST regression detection and recovery
+    interval: 5s
+
+    input_series:
+      - series: 'jobboard_dast_tests_failed'
+        values: '0 0 1 1 1 1 1 0 0 0'
+
+    alert_rule_test:
+      - eval_time: 5s
+        alertname: JobBoardDASTRegression
+        exp_alerts: []
+
+      - eval_time: 30s
+        alertname: JobBoardDASTRegression
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "A DAST security regression was detected"
+
+      - eval_time: 40s
+        alertname: JobBoardDASTRegression
+        exp_alerts: []
+
+  - name: ZAP high risk detection
+    interval: 5s
+
+    input_series:
+      - series: 'jobboard_dast_zap_findings{risk="high",report="f4_f7"}'
+        values: '1+0x12'
+
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: JobBoardDASTHighRisk
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              risk: high
+              report: f4_f7
+            exp_annotations:
+              summary: "ZAP detected a high risk finding"
+
+  - name: Incomplete DAST report
+    interval: 5s
+
+    input_series:
+      - series: 'jobboard_dast_report_complete'
+        values: '0+0x12'
+
+    alert_rule_test:
+      - eval_time: 40s
+        alertname: JobBoardDASTIncomplete
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "DAST reports are incomplete"
+
+  - name: Failed GitHub pipeline
+    interval: 5s
+
+    input_series:
+      - series: 'jobboard_dast_pipeline_success'
+        values: '0+0x12'
+
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: JobBoardDASTPipelineFailure
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "The imported security pipeline was not successful"
+
+  - name: Import failure
+    interval: 5s
+
+    input_series:
+      - series: 'jobboard_dast_import_success'
+        values: '0+0x12'
+
+    alert_rule_test:
+      - eval_time: 40s
+        alertname: JobBoardDASTImportFailure
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "DAST report import unavailable"
+
+  - name: Exporter unavailable
+    interval: 5s
+
+    input_series:
+      - series: 'up{job="dast-exporter"}'
+        values: '0+0x12'
+
+    alert_rule_test:
+      - eval_time: 40s
+        alertname: JobBoardDASTExporterDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: dast-exporter
+            exp_annotations:
+              summary: "DAST exporter unavailable"
+
+  - name: Synchronization stopped
+    interval: 5s
+
+    input_series:
+      - series: 'jobboard_dast_sync_timestamp'
+        values: '0+0x200'
+
+    alert_rule_test:
+      - eval_time: 16m
+        alertname: JobBoardDASTSyncStopped
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "DAST synchronization heartbeat is outdated"
+
+  - name: Stale DAST report
+    interval: 1m
+
+    input_series:
+      - series: 'jobboard_dast_scan_timestamp'
+        values: '0+0x10100'
+
+    alert_rule_test:
+      - eval_time: 168h2m
+        alertname: JobBoardDASTStaleReport
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "DAST report is older than seven days"

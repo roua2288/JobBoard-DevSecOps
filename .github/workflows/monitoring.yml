@@ -1,0 +1,32 @@
+name: JobBoard Monitoring Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  monitoring-validation:
+    name: Monitoring - Prometheus Rules and Dashboards
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate dashboard JSON
+        run: |
+          python -m json.tool monitoring/grafana/dashboards/jobboard-security.json > /dev/null
+          python -m json.tool monitoring/grafana/dashboards/jobboard-dast-security.json > /dev/null
+          python -m json.tool monitoring/grafana/dashboards/jobboard-remediation.json > /dev/null
+
+      - name: Validate Prometheus alert rules
+        run: |
+          docker run --rm --network none             --entrypoint /bin/promtool             -v "$PWD/monitoring/prometheus:/tests:ro"             prom/prometheus:v3.5.0             check rules /tests/alerts.yml
+
+      - name: Test DAST alerts
+        run: |
+          docker run --rm --network none             --entrypoint /bin/promtool             -v "$PWD/monitoring/prometheus:/tests:ro"             -w /tests             prom/prometheus:v3.5.0             test rules dast-alerts.test.yml

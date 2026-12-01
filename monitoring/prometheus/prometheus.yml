@@ -1,4 +1,4 @@
-﻿global:
+global:
   scrape_interval: 5s
   evaluation_interval: 5s
 
@@ -14,3 +14,10 @@ scrape_configs:
     static_configs:
       - targets:
           - jobboard:8000
+
+  - job_name: dast-exporter
+    scrape_interval: 15s
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - dast-exporter:9105

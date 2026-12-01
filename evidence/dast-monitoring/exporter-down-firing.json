@@ -1,0 +1,33 @@
+{
+  "state": "firing",
+  "name": "JobBoardDASTExporterDown",
+  "query": "up{job=\"dast-exporter\"} == 0 or absent(up{job=\"dast-exporter\"})",
+  "duration": 30,
+  "keepFiringFor": 0,
+  "labels": {
+    "severity": "critical"
+  },
+  "annotations": {
+    "summary": "DAST exporter unavailable"
+  },
+  "alerts": [
+    {
+      "labels": {
+        "alertname": "JobBoardDASTExporterDown",
+        "instance": "dast-exporter:9105",
+        "job": "dast-exporter",
+        "severity": "critical"
+      },
+      "annotations": {
+        "summary": "DAST exporter unavailable"
+      },
+      "state": "firing",
+      "activeAt": "2026-12-01T02:52:34.094275082Z",
+      "value": "0e+00"
+    }
+  ],
+  "health": "ok",
+  "evaluationTime": 0.000180002,
+  "lastEvaluation": "2026-12-01T02:53:09.077968174Z",
+  "type": "alerting"
+}

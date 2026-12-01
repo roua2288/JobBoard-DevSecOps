@@ -1,4 +1,4 @@
-﻿groups:
+groups:
   - name: jobboard_security
     rules:
       - alert: JobBoardBruteForce
@@ -28,3 +28,69 @@
           severity: warning
         annotations:
           summary: "Invalid file upload rejected"
+
+  - name: jobboard_dast_security
+    rules:
+      - alert: JobBoardDASTRegression
+        expr: jobboard_dast_tests_failed > 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "A DAST security regression was detected"
+
+      - alert: JobBoardDASTHighRisk
+        expr: jobboard_dast_zap_findings{risk="high"} > 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "ZAP detected a high risk finding"
+
+      - alert: JobBoardDASTIncomplete
+        expr: jobboard_dast_report_complete == 0
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "DAST reports are incomplete"
+
+      - alert: JobBoardDASTPipelineFailure
+        expr: jobboard_dast_pipeline_success == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "The imported security pipeline was not successful"
+
+      - alert: JobBoardDASTImportFailure
+        expr: jobboard_dast_import_success == 0 or absent(jobboard_dast_import_success)
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "DAST report import unavailable"
+
+      - alert: JobBoardDASTStaleReport
+        expr: time() - jobboard_dast_scan_timestamp > 604800
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "DAST report is older than seven days"
+
+      - alert: JobBoardDASTExporterDown
+        expr: up{job="dast-exporter"} == 0 or absent(up{job="dast-exporter"})
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "DAST exporter unavailable"
+
+      - alert: JobBoardDASTSyncStopped
+        expr: time() - jobboard_dast_sync_timestamp > 900
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "DAST synchronization heartbeat is outdated"
