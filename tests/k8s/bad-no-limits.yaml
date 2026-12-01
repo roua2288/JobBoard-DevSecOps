@@ -1,0 +1,20 @@
+# Conforme à PSA restricted, mais sans limites de ressources et avec un système de fichiers modifiable.
+# Attendu : refus par la ValidatingAdmissionPolicy jobboard-hardening (PSA ne l'impose pas).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-no-limits
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: c
+      image: busybox:1.37
+      command: ["sleep", "60"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities: {drop: ["ALL"]}

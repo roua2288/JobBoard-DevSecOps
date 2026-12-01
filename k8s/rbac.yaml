@@ -1,0 +1,44 @@
+# Le compte de service "jobboard" (celui des pods, voir app.yaml) n'a AUCUN Role : l'application n'appelle jamais l'API Kubernetes
+# et son jeton n'est même pas monté (automountServiceAccountToken: false).
+#
+# "jobboard-deployer" représente la personne ou l'outil qui déploie. Il gère uniquement le Deployment dans CE namespace.
+# Volontairement exclus : Secrets (lecture et écriture), pods/exec, NetworkPolicy, RBAC, tout accès hors du namespace jobboard.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: jobboard-deployer
+  namespace: jobboard
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: jobboard-deployer
+  namespace: jobboard
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+  - apiGroups: ["apps"]
+    resources: ["replicasets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "services", "persistentvolumeclaims", "events"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["networkpolicies", "ingresses"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: jobboard-deployer
+  namespace: jobboard
+subjects:
+  - kind: ServiceAccount
+    name: jobboard-deployer
+    namespace: jobboard
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: jobboard-deployer
