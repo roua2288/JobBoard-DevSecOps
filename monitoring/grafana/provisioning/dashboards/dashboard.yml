@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: JobBoard Security
+    orgId: 1
+    folder: JobBoard Security
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards

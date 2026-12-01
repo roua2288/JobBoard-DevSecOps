@@ -1,0 +1,116 @@
+{
+    "status":  "success",
+    "data":  {
+                 "resultType":  "vector",
+                 "result":  [
+                                {
+                                    "metric":  {
+                                                   "__name__":  "jobboard_security_events_total",
+                                                   "event":  "access_denied",
+                                                   "instance":  "jobboard:8000",
+                                                   "job":  "jobboard"
+                                               },
+                                    "value":  [
+                                                  1796090199.331,
+                                                  "2"
+                                              ]
+                                },
+                                {
+                                    "metric":  {
+                                                   "__name__":  "jobboard_security_events_total",
+                                                   "event":  "csrf_rejected",
+                                                   "instance":  "jobboard:8000",
+                                                   "job":  "jobboard"
+                                               },
+                                    "value":  [
+                                                  1796090199.331,
+                                                  "0"
+                                              ]
+                                },
+                                {
+                                    "metric":  {
+                                                   "__name__":  "jobboard_security_events_total",
+                                                   "event":  "login_blocked",
+                                                   "instance":  "jobboard:8000",
+                                                   "job":  "jobboard"
+                                               },
+                                    "value":  [
+                                                  1796090199.331,
+                                                  "0"
+                                              ]
+                                },
+                                {
+                                    "metric":  {
+                                                   "__name__":  "jobboard_security_events_total",
+                                                   "event":  "login_failed",
+                                                   "instance":  "jobboard:8000",
+                                                   "job":  "jobboard"
+                                               },
+                                    "value":  [
+                                                  1796090199.331,
+                                                  "4"
+                                              ]
+                                },
+                                {
+                                    "metric":  {
+                                                   "__name__":  "jobboard_security_events_total",
+                                                   "event":  "login_success",
+                                                   "instance":  "jobboard:8000",
+                                                   "job":  "jobboard"
+                                               },
+                                    "value":  [
+                                                  1796090199.331,
+                                                  "6"
+                                              ]
+                                },
+                                {
+                                    "metric":  {
+                                                   "__name__":  "jobboard_security_events_total",
+                                                   "event":  "upload_rejected",
+                                                   "instance":  "jobboard:8000",
+                                                   "job":  "jobboard"
+                                               },
+                                    "value":  [
+                                                  1796090199.331,
+                                                  "0"
+                                              ]
+                                },
+                                {
+                                    "metric":  {
+                                                   "__name__":  "jobboard_security_events_total",
+                                                   "event":  "registration",
+                                                   "instance":  "jobboard:8000",
+                                                   "job":  "jobboard"
+                                               },
+                                    "value":  [
+                                                  1796090199.331,
+                                                  "2"
+                                              ]
+                                },
+                                {
+                                    "metric":  {
+                                                   "__name__":  "jobboard_security_events_total",
+                                                   "event":  "cv_uploaded",
+                                                   "instance":  "jobboard:8000",
+                                                   "job":  "jobboard"
+                                               },
+                                    "value":  [
+                                                  1796090199.331,
+                                                  "1"
+                                              ]
+                                },
+                                {
+                                    "metric":  {
+                                                   "__name__":  "jobboard_security_events_total",
+                                                   "event":  "user_toggled",
+                                                   "instance":  "jobboard:8000",
+                                                   "job":  "jobboard"
+                                               },
+                                    "value":  [
+                                                  1796090199.331,
+                                                  "2"
+                                              ]
+                                }
+                            ]
+             }
+}

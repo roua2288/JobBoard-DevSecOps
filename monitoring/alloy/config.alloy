@@ -1,0 +1,48 @@
+logging {
+  level = "info"
+}
+
+local.file_match "jobboard" {
+  path_targets = [
+    {
+      "__path__" = "/var/log/jobboard/jobboard.jsonl",
+      "service" = "jobboard",
+      "environment" = "lab",
+    },
+  ]
+}
+
+loki.source.file "jobboard" {
+  targets    = local.file_match.jobboard.targets
+  forward_to = [loki.process.jobboard.receiver]
+}
+
+loki.process "jobboard" {
+  forward_to = [loki.write.local.receiver]
+
+  stage.json {
+    expressions = {
+      event    = "event",
+      severity = "severity",
+      timestamp = "timestamp",
+    }
+  }
+
+  stage.timestamp {
+    source = "timestamp"
+    format = "RFC3339Nano"
+  }
+
+  stage.labels {
+    values = {
+      event    = "event",
+      severity = "severity",
+    }
+  }
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

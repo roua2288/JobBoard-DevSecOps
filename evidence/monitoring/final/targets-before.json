@@ -1,0 +1,36 @@
+{
+    "status":  "success",
+    "data":  {
+                 "activeTargets":  [
+                                       {
+                                           "discoveredLabels":  {
+                                                                    "__address__":  "jobboard:8000",
+                                                                    "__metrics_path__":  "/internal/metrics",
+                                                                    "__scheme__":  "http",
+                                                                    "__scrape_interval__":  "5s",
+                                                                    "__scrape_timeout__":  "5s",
+                                                                    "job":  "jobboard"
+                                                                },
+                                           "labels":  {
+                                                          "instance":  "jobboard:8000",
+                                                          "job":  "jobboard"
+                                                      },
+                                           "scrapePool":  "jobboard",
+                                           "scrapeUrl":  "http://jobboard:8000/internal/metrics",
+                                           "globalUrl":  "http://jobboard:8000/internal/metrics",
+                                           "lastError":  "",
+                                           "lastScrape":  "2026-12-01T01:56:38.402700674Z",
+                                           "lastScrapeDuration":  0.011918827,
+                                           "health":  "up",
+                                           "scrapeInterval":  "5s",
+                                           "scrapeTimeout":  "5s"
+                                       }
+                                   ],
+                 "droppedTargets":  [
+
+                                    ],
+                 "droppedTargetCounts":  {
+                                             "jobboard":  0
+                                         }
+             }
+}

@@ -1,0 +1,20 @@
+{
+    "status":  "success",
+    "data":  {
+                 "resultType":  "vector",
+                 "result":  [
+                                {
+                                    "metric":  {
+                                                   "__name__":  "jobboard_security_events_total",
+                                                   "event":  "access_denied",
+                                                   "instance":  "jobboard:8000",
+                                                   "job":  "jobboard"
+                                               },
+                                    "value":  [
+                                                  1796090583.842,
+                                                  "3"
+                                              ]
+                                }
+                            ]
+             }
+}

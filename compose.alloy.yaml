@@ -1,0 +1,29 @@
+services:
+  jobboard:
+    environment:
+      SECURITY_LOG_FILE: /var/log/jobboard/jobboard.jsonl
+    volumes:
+      - ./monitoring/runtime:/var/log/jobboard
+  alloy:
+    image: grafana/alloy:v1.22.0
+    user: "10001:10001"
+    command:
+      - run
+      - --disable-reporting
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/data
+      - /etc/alloy/config.alloy
+    ports:
+      - "127.0.0.1:12345:12345"
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - ./monitoring/runtime:/var/log/jobboard:ro
+      - alloy-data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+
+volumes:
+  alloy-data:
