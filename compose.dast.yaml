@@ -1,0 +1,27 @@
+services:
+  dast-exporter:
+    image: python:3.12-alpine
+    user: "10001:10001"
+    command:
+      - python
+      - -B
+      - /app/exporter.py
+    volumes:
+      - ./monitoring/dast/exporter.py:/app/exporter.py:ro
+      - ./monitoring/dast/published:/data:ro
+      - ./monitoring/dast/remediation.json:/app/remediation.json:ro
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9105/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 3

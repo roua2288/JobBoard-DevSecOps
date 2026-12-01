@@ -17,3 +17,7 @@ __pycache__
 **/*.pyc
 app/lab.py
 evidence
+monitoring/dast/runtime/
+monitoring/dast/published/
+monitoring/dast/__pycache__/
+evidence/dast-monitoring/

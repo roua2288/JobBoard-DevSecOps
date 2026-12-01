@@ -1,0 +1,42 @@
+{
+  "source": "evidence/F1-F8-before-after.txt",
+  "source_sha256": "501b93ff4a85da31251e22ab2d6224740b1ad998f39b748672960b04694eb49f",
+  "before_commit": "4374948",
+  "after_commit": "ce7378f",
+  "after_local_changes": true,
+  "historical_date": "2026-11-29T18:00:15Z",
+  "tests": {
+    "F1": {
+      "before": 1,
+      "after": 0
+    },
+    "F2": {
+      "before": 1,
+      "after": 0
+    },
+    "F3": {
+      "before": 1,
+      "after": 0
+    },
+    "F4": {
+      "before": 1,
+      "after": 0
+    },
+    "F5": {
+      "before": 1,
+      "after": 0
+    },
+    "F6": {
+      "before": 1,
+      "after": 0
+    },
+    "F7": {
+      "before": 1,
+      "after": 0
+    },
+    "F8": {
+      "before": 1,
+      "after": 0
+    }
+  }
+}

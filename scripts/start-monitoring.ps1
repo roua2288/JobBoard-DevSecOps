@@ -124,7 +124,8 @@ $composeArgs = @(
     "-f", "compose.monitoring.yaml",
     "-f", "compose.logging.yaml",
     "-f", "compose.alloy.yaml",
-    "-f", "compose.grafana.yaml"
+    "-f", "compose.grafana.yaml",
+    "-f", "compose.dast.yaml"
 )
 
 Write-Host "`n=== COMPOSE VALIDATION ===" -ForegroundColor Cyan
