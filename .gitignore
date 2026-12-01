@@ -25,3 +25,6 @@ uploads/
 .idea/
 .pytest_cache/
 
+
+# OWASP ZAP generated reports
+zap-reports/

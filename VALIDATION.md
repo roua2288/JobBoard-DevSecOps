@@ -9,3 +9,14 @@ Exécuté localement :
 
 À valider sur GitHub Actions (non exécutable hors CI : Trivy, Docker, ZAP) : run vert de `security.yml` sur `main`, job **Gate Proof**, captures des runs rouges `proof/secret` et `proof/critical` (voir `security/PROOF_GATES.md`).
 Kubernetes : procédure distincte, non automatisée par le pipeline.
+
+## 4.6 - Validation DAST
+
+- Tests DAST F1 a F8 : 8/8 valides localement.
+- OWASP ZAP 2.17.1 : 11 URLs analysees.
+- Resultats : 61 PASS, 7 WARN, 0 FAIL.
+- Rapports HTML et JSON generes.
+- Trois jobs DAST configures dans security.yml.
+- Execution GitHub Actions restant a confirmer.
+
+Preuves et analyse : evidence/DAST-4.6-validation.md
