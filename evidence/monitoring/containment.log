@@ -1,0 +1,3 @@
+
+{"timestamp": "2026-12-01T00:43:55.324896+00:00", "service": "jobboard", "event": "user_toggled", "severity": "INFO", "correlation_id":
+"a2ce9dae059e4f20862b16f1cc2e2048", "endpoint": "toggle_user", "method": "POST"}

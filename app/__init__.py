@@ -40,6 +40,33 @@ def create_app(config=None):
     app.logger.addHandler(handler)
     app.logger.setLevel(logging.INFO)
     app.logger.propagate = False
+
+    # Dedicated rotating security log.
+    from logging.handlers import RotatingFileHandler
+    from os import getenv
+
+    security_logger = logging.Logger("jobboard.security.file")
+    security_logger.propagate = False
+    security_log_file = getenv("SECURITY_LOG_FILE")
+
+    class SecurityFileHandler(RotatingFileHandler):
+        def handleError(self, record):
+            sys.stderr.write("Security log file write failed\n")
+
+    if security_log_file:
+        security_handler = SecurityFileHandler(
+            security_log_file,
+            maxBytes=5 * 1024 * 1024,
+            backupCount=3,
+            encoding="utf-8",
+            delay=True
+        )
+        security_handler.setFormatter(
+            logging.Formatter("%(message)s")
+        )
+        security_logger.addHandler(security_handler)
+        security_logger.setLevel(logging.INFO)
+
     # F6 : limitation des tentatives de connexion (fenêtre glissante, en mémoire du processus).
     LOGIN_WINDOW=300;LOGIN_MAX_PER_ACCOUNT=5;LOGIN_MAX_PER_IP=20
     attempts=defaultdict(list)  # échecs par couple (ip, email)
@@ -78,6 +105,9 @@ def create_app(config=None):
         }
 
         app.logger.info(json.dumps(record))
+
+        if security_log_file:
+            security_logger.info(json.dumps(record))
     def require(*roles):
         def decorator(fn):
             @functools.wraps(fn)

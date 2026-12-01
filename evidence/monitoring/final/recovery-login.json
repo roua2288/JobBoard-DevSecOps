@@ -1,0 +1,9 @@
+{
+    "timestamp":  "2026-12-01T02:05:39.434423+00:00",
+    "service":  "jobboard",
+    "event":  "login_success",
+    "severity":  "INFO",
+    "correlation_id":  "5b2e6cb6327d4a80aabd05cb2c90d2b0",
+    "endpoint":  "login",
+    "method":  "POST"
+}

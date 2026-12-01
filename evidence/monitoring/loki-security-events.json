@@ -1,0 +1,285 @@
+{
+    "status":  "success",
+    "data":  {
+                 "resultType":  "streams",
+                 "result":  [
+                                {
+                                    "stream":  {
+                                                   "detected_level":  "info",
+                                                   "environment":  "lab",
+                                                   "event":  "login_success",
+                                                   "filename":  "/var/log/jobboard/jobboard.jsonl",
+                                                   "service":  "jobboard",
+                                                   "service_name":  "jobboard",
+                                                   "severity":  "INFO"
+                                               },
+                                    "values":  [
+                                                   [
+                                                       "1796086367995689000",
+                                                       "{\"timestamp\": \"2026-12-01T00:52:47.995689+00:00\", \"service\": \"jobboard\", \"event\": \"login_success\", \"severity\": \"INFO\", \"correlation_id\": \"deebca39c5c946939333754020688bbd\", \"endpoint\": \"login\", \"method\": \"POST\"}"
+                                                   ],
+                                                   [
+                                                       "1796085282471149000",
+                                                       "{\"timestamp\": \"2026-12-01T00:34:42.471149+00:00\", \"service\": \"jobboard\", \"event\": \"login_success\", \"severity\": \"INFO\", \"correlation_id\": \"0aa937edbaeb45a48fe9ececfaa3f025\", \"endpoint\": \"login\", \"method\": \"POST\"}"
+                                                   ]
+                                               ]
+                                },
+                                {
+                                    "stream":  {
+                                                   "detected_level":  "info",
+                                                   "environment":  "lab",
+                                                   "event":  "user_toggled",
+                                                   "filename":  "/var/log/jobboard/jobboard.jsonl",
+                                                   "service":  "jobboard",
+                                                   "service_name":  "jobboard",
+                                                   "severity":  "INFO"
+                                               },
+                                    "values":  [
+                                                   [
+                                                       "1796086198736510000",
+                                                       "{\"timestamp\": \"2026-12-01T00:49:58.736510+00:00\", \"service\": \"jobboard\", \"event\": \"user_toggled\", \"severity\": \"INFO\", \"correlation_id\": \"1c0cb839b93a4bffa9a97840a6cbd976\", \"endpoint\": \"toggle_user\", \"method\": \"POST\"}"
+                                                   ],
+                                                   [
+                                                       "1796085835324896000",
+                                                       "{\"timestamp\": \"2026-12-01T00:43:55.324896+00:00\", \"service\": \"jobboard\", \"event\": \"user_toggled\", \"severity\": \"INFO\", \"correlation_id\": \"a2ce9dae059e4f20862b16f1cc2e2048\", \"endpoint\": \"toggle_user\", \"method\": \"POST\"}"
+                                                   ]
+                                               ]
+                                },
+                                {
+                                    "stream":  {
+                                                   "detected_level":  "warn",
+                                                   "environment":  "lab",
+                                                   "event":  "access_denied",
+                                                   "filename":  "/var/log/jobboard/jobboard.jsonl",
+                                                   "service":  "jobboard",
+                                                   "service_name":  "jobboard",
+                                                   "severity":  "WARNING"
+                                               },
+                                    "values":  [
+                                                   [
+                                                       "1796083388686879000",
+                                                       "{\"timestamp\": \"2026-12-01T00:03:08.686879+00:00\", \"service\": \"jobboard\", \"event\": \"access_denied\", \"severity\": \"WARNING\", \"correlation_id\": \"acf7893a22ed44ef93b05808304ee6ec\", \"endpoint\": \"metrics\", \"method\": \"GET\"}"
+                                                   ]
+                                               ]
+                                },
+                                {
+                                    "stream":  {
+                                                   "detected_level":  "warn",
+                                                   "environment":  "lab",
+                                                   "event":  "login_failed",
+                                                   "filename":  "/var/log/jobboard/jobboard.jsonl",
+                                                   "service":  "jobboard",
+                                                   "service_name":  "jobboard",
+                                                   "severity":  "WARNING"
+                                               },
+                                    "values":  [
+                                                   [
+                                                       "1796085229250093000",
+                                                       "{\"timestamp\": \"2026-12-01T00:33:49.250093+00:00\", \"service\": \"jobboard\", \"event\": \"login_failed\", \"severity\": \"WARNING\", \"correlation_id\": \"2fe28172712c4096998aa575eabaa5e8\", \"endpoint\": \"login\", \"method\": \"POST\"}"
+                                                   ],
+                                                   [
+                                                       "1796085218341977000",
+                                                       "{\"timestamp\": \"2026-12-01T00:33:38.341977+00:00\", \"service\": \"jobboard\", \"event\": \"login_failed\", \"severity\": \"WARNING\", \"correlation_id\": \"1c17171e369c4badb1738da8a52a1a7d\", \"endpoint\": \"login\", \"method\": \"POST\"}"
+                                                   ],
+                                                   [
+                                                       "1796085092783588000",
+                                                       "{\"timestamp\": \"2026-12-01T00:31:32.783588+00:00\", \"service\": \"jobboard\", \"event\": \"login_failed\", \"severity\": \"WARNING\", \"correlation_id\": \"280bb3e74ad04b65a9bf509d7cb3980c\", \"endpoint\": \"login\", \"method\": \"POST\"}"
+                                                   ],
+                                                   [
+                                                       "1796084986629381000",
+                                                       "{\"timestamp\": \"2026-12-01T00:29:46.629381+00:00\", \"service\": \"jobboard\", \"event\": \"login_failed\", \"severity\": \"WARNING\", \"correlation_id\": \"679ce820e5ae459481b19cf4cd114a0b\", \"endpoint\": \"login\", \"method\": \"POST\"}"
+                                                   ]
+                                               ]
+                                }
+                            ],
+                 "stats":  {
+                               "summary":  {
+                                               "bytesProcessedPerSecond":  41686,
+                                               "linesProcessedPerSecond":  188,
+                                               "totalBytesProcessed":  1993,
+                                               "totalLinesProcessed":  9,
+                                               "execTime":  0.047809,
+                                               "queueTime":  0.002267,
+                                               "subqueries":  0,
+                                               "totalEntriesReturned":  9,
+                                               "splits":  7,
+                                               "shards":  7,
+                                               "totalPostFilterLines":  9,
+                                               "totalStructuredMetadataBytesProcessed":  72
+                                           },
+                               "querier":  {
+                                               "store":  {
+                                                             "totalChunksRef":  0,
+                                                             "totalChunksDownloaded":  0,
+                                                             "chunksDownloadTime":  0,
+                                                             "queryReferencedStructuredMetadata":  false,
+                                                             "queryUsedV2Engine":  false,
+                                                             "chunk":  {
+                                                                           "headChunkBytes":  0,
+                                                                           "headChunkLines":  0,
+                                                                           "decompressedBytes":  0,
+                                                                           "decompressedLines":  0,
+                                                                           "compressedBytes":  0,
+                                                                           "totalDuplicates":  0,
+                                                                           "postFilterLines":  0,
+                                                                           "headChunkStructuredMetadataBytes":  0,
+                                                                           "decompressedStructuredMetadataBytes":  0
+                                                                       },
+                                                             "chunkRefsFetchTime":  561749,
+                                                             "congestionControlLatency":  0,
+                                                             "pipelineWrapperFilteredLines":  0,
+                                                             "dataobj":  {
+                                                                             "prePredicateDecompressedRows":  0,
+                                                                             "prePredicateDecompressedBytes":  0,
+                                                                             "prePredicateDecompressedStructuredMetadataBytes":  0,
+                                                                             "postPredicateRows":  0,
+                                                                             "postPredicateDecompressedBytes":  0,
+                                                                             "postPredicateStructuredMetadataBytes":  0,
+                                                                             "postFilterRows":  0,
+                                                                             "pagesScanned":  0,
+                                                                             "pagesDownloaded":  0,
+                                                                             "pagesDownloadedBytes":  0,
+                                                                             "pageBatches":  0,
+                                                                             "totalRowsAvailable":  0,
+                                                                             "totalPageDownloadTime":  0
+                                                                         }
+                                                         },
+                                               "querierExecTime":  0.027482
+                                           },
+                               "ingester":  {
+                                                "totalReached":  4,
+                                                "totalChunksMatched":  4,
+                                                "totalBatches":  5,
+                                                "totalLinesSent":  9,
+                                                "store":  {
+                                                              "totalChunksRef":  0,
+                                                              "totalChunksDownloaded":  0,
+                                                              "chunksDownloadTime":  0,
+                                                              "queryReferencedStructuredMetadata":  false,
+                                                              "queryUsedV2Engine":  false,
+                                                              "chunk":  {
+                                                                            "headChunkBytes":  1993,
+                                                                            "headChunkLines":  9,
+                                                                            "decompressedBytes":  0,
+                                                                            "decompressedLines":  0,
+                                                                            "compressedBytes":  0,
+                                                                            "totalDuplicates":  0,
+                                                                            "postFilterLines":  9,
+                                                                            "headChunkStructuredMetadataBytes":  72,
+                                                                            "decompressedStructuredMetadataBytes":  0
+                                                                        },
+                                                              "chunkRefsFetchTime":  762264,
+                                                              "congestionControlLatency":  0,
+                                                              "pipelineWrapperFilteredLines":  0,
+                                                              "dataobj":  {
+                                                                              "prePredicateDecompressedRows":  0,
+                                                                              "prePredicateDecompressedBytes":  0,
+                                                                              "prePredicateDecompressedStructuredMetadataBytes":  0,
+                                                                              "postPredicateRows":  0,
+                                                                              "postPredicateDecompressedBytes":  0,
+                                                                              "postPredicateStructuredMetadataBytes":  0,
+                                                                              "postFilterRows":  0,
+                                                                              "pagesScanned":  0,
+                                                                              "pagesDownloaded":  0,
+                                                                              "pagesDownloadedBytes":  0,
+                                                                              "pageBatches":  0,
+                                                                              "totalRowsAvailable":  0,
+                                                                              "totalPageDownloadTime":  0
+                                                                          }
+                                                          },
+                                                "recvWaitTime":  0.003813
+                                            },
+                               "cache":  {
+                                             "chunk":  {
+                                                           "entriesFound":  0,
+                                                           "entriesRequested":  0,
+                                                           "entriesStored":  0,
+                                                           "bytesReceived":  0,
+                                                           "bytesSent":  0,
+                                                           "requests":  0,
+                                                           "downloadTime":  0,
+                                                           "queryLengthServed":  0
+                                                       },
+                                             "index":  {
+                                                           "entriesFound":  0,
+                                                           "entriesRequested":  0,
+                                                           "entriesStored":  0,
+                                                           "bytesReceived":  0,
+                                                           "bytesSent":  0,
+                                                           "requests":  0,
+                                                           "downloadTime":  0,
+                                                           "queryLengthServed":  0
+                                                       },
+                                             "result":  {
+                                                            "entriesFound":  0,
+                                                            "entriesRequested":  0,
+                                                            "entriesStored":  0,
+                                                            "bytesReceived":  0,
+                                                            "bytesSent":  0,
+                                                            "requests":  0,
+                                                            "downloadTime":  0,
+                                                            "queryLengthServed":  0
+                                                        },
+                                             "statsResult":  {
+                                                                 "entriesFound":  5,
+                                                                 "entriesRequested":  7,
+                                                                 "entriesStored":  7,
+                                                                 "bytesReceived":  1075,
+                                                                 "bytesSent":  0,
+                                                                 "requests":  14,
+                                                                 "downloadTime":  182117,
+                                                                 "queryLengthServed":  120000000000
+                                                             },
+                                             "volumeResult":  {
+                                                                  "entriesFound":  0,
+                                                                  "entriesRequested":  0,
+                                                                  "entriesStored":  0,
+                                                                  "bytesReceived":  0,
+                                                                  "bytesSent":  0,
+                                                                  "requests":  0,
+                                                                  "downloadTime":  0,
+                                                                  "queryLengthServed":  0
+                                                              },
+                                             "seriesResult":  {
+                                                                  "entriesFound":  0,
+                                                                  "entriesRequested":  0,
+                                                                  "entriesStored":  0,
+                                                                  "bytesReceived":  0,
+                                                                  "bytesSent":  0,
+                                                                  "requests":  0,
+                                                                  "downloadTime":  0,
+                                                                  "queryLengthServed":  0
+                                                              },
+                                             "labelResult":  {
+                                                                 "entriesFound":  0,
+                                                                 "entriesRequested":  0,
+                                                                 "entriesStored":  0,
+                                                                 "bytesReceived":  0,
+                                                                 "bytesSent":  0,
+                                                                 "requests":  0,
+                                                                 "downloadTime":  0,
+                                                                 "queryLengthServed":  0
+                                                             },
+                                             "instantMetricResult":  {
+                                                                         "entriesFound":  0,
+                                                                         "entriesRequested":  0,
+                                                                         "entriesStored":  0,
+                                                                         "bytesReceived":  0,
+                                                                         "bytesSent":  0,
+                                                                         "requests":  0,
+                                                                         "downloadTime":  0,
+                                                                         "queryLengthServed":  0
+                                                                     }
+                                         },
+                               "index":  {
+                                             "totalChunks":  0,
+                                             "postFilterChunks":  0,
+                                             "shardsDuration":  0,
+                                             "usedBloomFilters":  false,
+                                             "totalStreams":  0,
+                                             "chunkRefsLookupTime":  0,
+                                             "bloomFilterTime":  0
+                                         }
+                           }
+             }
+}

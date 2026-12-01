@@ -1,0 +1,111 @@
+{
+    "status":  "success",
+    "data":  {
+                 "groups":  [
+                                {
+                                    "name":  "jobboard_security",
+                                    "file":  "/etc/prometheus/alerts.yml",
+                                    "rules":  [
+                                                  {
+                                                      "state":  "inactive",
+                                                      "name":  "JobBoardBruteForce",
+                                                      "query":  "increase(jobboard_security_events_total{event=\"login_blocked\"}[5m]) \u003e 0",
+                                                      "duration":  0,
+                                                      "keepFiringFor":  0,
+                                                      "labels":  {
+                                                                     "severity":  "critical"
+                                                                 },
+                                                      "annotations":  {
+                                                                          "summary":  "Repeated login attempts blocked"
+                                                                      },
+                                                      "alerts":  [
+
+                                                                 ],
+                                                      "health":  "ok",
+                                                      "evaluationTime":  0.000408128,
+                                                      "lastEvaluation":  "2026-12-01T01:59:55.308157438Z",
+                                                      "type":  "alerting"
+                                                  },
+                                                  {
+                                                      "state":  "firing",
+                                                      "name":  "JobBoardAccessDenied",
+                                                      "query":  "increase(jobboard_security_events_total{event=\"access_denied\"}[5m]) \u003e 0",
+                                                      "duration":  0,
+                                                      "keepFiringFor":  0,
+                                                      "labels":  {
+                                                                     "severity":  "warning"
+                                                                 },
+                                                      "annotations":  {
+                                                                          "summary":  "Unauthorized access detected"
+                                                                      },
+                                                      "alerts":  [
+                                                                     {
+                                                                         "labels":  {
+                                                                                        "alertname":  "JobBoardAccessDenied",
+                                                                                        "event":  "access_denied",
+                                                                                        "instance":  "jobboard:8000",
+                                                                                        "job":  "jobboard",
+                                                                                        "severity":  "warning"
+                                                                                    },
+                                                                         "annotations":  {
+                                                                                             "summary":  "Unauthorized access detected"
+                                                                                         },
+                                                                         "state":  "firing",
+                                                                         "activeAt":  "2026-12-01T01:57:59.729805409Z",
+                                                                         "value":  "1.0173250455252958e+00"
+                                                                     }
+                                                                 ],
+                                                      "health":  "ok",
+                                                      "evaluationTime":  0.000658408,
+                                                      "lastEvaluation":  "2026-12-01T01:59:55.30857747Z",
+                                                      "type":  "alerting"
+                                                  },
+                                                  {
+                                                      "state":  "inactive",
+                                                      "name":  "JobBoardCSRFRejected",
+                                                      "query":  "increase(jobboard_security_events_total{event=\"csrf_rejected\"}[5m]) \u003e 0",
+                                                      "duration":  0,
+                                                      "keepFiringFor":  0,
+                                                      "labels":  {
+                                                                     "severity":  "warning"
+                                                                 },
+                                                      "annotations":  {
+                                                                          "summary":  "Invalid CSRF request rejected"
+                                                                      },
+                                                      "alerts":  [
+
+                                                                 ],
+                                                      "health":  "ok",
+                                                      "evaluationTime":  0.000293392,
+                                                      "lastEvaluation":  "2026-12-01T01:59:55.309268188Z",
+                                                      "type":  "alerting"
+                                                  },
+                                                  {
+                                                      "state":  "inactive",
+                                                      "name":  "JobBoardInvalidUpload",
+                                                      "query":  "increase(jobboard_security_events_total{event=\"upload_rejected\"}[5m]) \u003e 0",
+                                                      "duration":  0,
+                                                      "keepFiringFor":  0,
+                                                      "labels":  {
+                                                                     "severity":  "warning"
+                                                                 },
+                                                      "annotations":  {
+                                                                          "summary":  "Invalid file upload rejected"
+                                                                      },
+                                                      "alerts":  [
+
+                                                                 ],
+                                                      "health":  "ok",
+                                                      "evaluationTime":  0.000203064,
+                                                      "lastEvaluation":  "2026-12-01T01:59:55.309571983Z",
+                                                      "type":  "alerting"
+                                                  }
+                                              ],
+                                    "interval":  5,
+                                    "limit":  0,
+                                    "evaluationTime":  0.001737347,
+                                    "lastEvaluation":  "2026-12-01T01:59:55.308040601Z"
+                                }
+                            ]
+             }
+}

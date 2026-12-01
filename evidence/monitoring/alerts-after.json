@@ -1,0 +1,22 @@
+{
+    "status":  "success",
+    "data":  {
+                 "alerts":  [
+                                {
+                                    "labels":  {
+                                                   "alertname":  "JobBoardAccessDenied",
+                                                   "event":  "access_denied",
+                                                   "instance":  "jobboard:8000",
+                                                   "job":  "jobboard",
+                                                   "severity":  "warning"
+                                               },
+                                    "annotations":  {
+                                                        "summary":  "Unauthorized access detected"
+                                                    },
+                                    "state":  "firing",
+                                    "activeAt":  "2026-12-01T00:03:14.729805409Z",
+                                    "value":  "1.0170043120982835e+00"
+                                }
+                            ]
+             }
+}

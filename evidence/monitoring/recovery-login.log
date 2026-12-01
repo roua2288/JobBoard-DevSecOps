@@ -1,0 +1,3 @@
+
+{"timestamp": "2026-12-01T00:52:47.995689+00:00", "service": "jobboard", "event": "login_success", "severity": "INFO", "correlation_id":
+"deebca39c5c946939333754020688bbd", "endpoint": "login", "method": "POST"}
